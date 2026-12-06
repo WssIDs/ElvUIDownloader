@@ -17,10 +17,10 @@
         <WindowsPackageType>None</WindowsPackageType>
     </PropertyGroup>
 	<PropertyGroup>
-		<FileVersion>2.0.1</FileVersion>
-		<AssemblyVersion>2.0.1</AssemblyVersion>
-		<ProductVersion>2.0.1</ProductVersion>
-		<Version>2.0.1</Version>
+		<FileVersion>2.0.2</FileVersion>
+		<AssemblyVersion>2.0.2</AssemblyVersion>
+		<ProductVersion>2.0.2</ProductVersion>
+		<Version>2.0.2</Version>
 		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	</PropertyGroup>
 
