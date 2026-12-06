@@ -7,19 +7,89 @@
           xmlns:base="clr-namespace:ElvUIDownloader.Views.Base"
           xmlns:b="http://schemas.microsoft.com/xaml/behaviors"
           xmlns:converters="clr-namespace:ElvUIDownloader.Utils.Converters"
+          xmlns:utils="clr-namespace:ElvUIDownloader.Utils"
           xmlns:w="http://schemas.wssids.com/wpf/w/trayicon"
+          xmlns:stores="clr-namespace:ElvUIDownloader.Stores"
+          xmlns:models="clr-namespace:ElvUIDownloader.Models"
+          xmlns:ui="clr-namespace:ElvUIDownloader.Utils.UI"
           BorderThickness="1"
           mc:Ignorable="d"
           Icon="/main.ico"
+          MinWidth="600"
+          MinHeight="800"
+          Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
           d:DataContext="{d:DesignInstance viewModels:MainViewModel, IsDesignTimeCreatable=False}"
           WindowStartupLocation="CenterScreen"
           TextElement.FontSize="14"
           Closing="MainView_OnClosing"
-               ResizeMode="CanMinimize"
+               ResizeMode="CanResize"
           Title="{Binding Title, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" Height="550" Width="800">
     <base:BaseView.Resources>
+        
+        <!-- 1. Компактный шаблон для закрытого ComboBox (когда элемент уже выбран) -->
+        <DataTemplate x:Key="SelectedProfileTemplate">
+            <Grid Margin="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <Grid Width="80" Height="80" Margin="0,0,8,0">
+                    <!-- 1. Сплошной фон (Black или White) -->
+                    <Ellipse Fill="{DynamicResource CardBackgroundFillColorSecondaryBrush}" />
+    
+                    <!-- 2. Логотип поверх фона с небольшим отступом от краев -->
+                    <Ellipse Margin="10">
+                        <Ellipse.Fill>
+                            <ImageBrush ImageSource="{Binding ImagePath, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, Converter={converters:SafeImagePathConverter}, FallbackValue='pack://application:,,,/Images/logo.png', TargetNullValue='pack://application:,,,/Images/logo.png'}" Stretch="Uniform" />
+                        </Ellipse.Fill>
+                    </Ellipse>
+                </Grid>
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" />
+                    <TextBlock Text="{Binding Description}" FontSize="11" Foreground="Gray" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <!-- 2. Подробный шаблон для элементов внутри выпадающего списка -->
+        <DataTemplate x:Key="DropDownProfileTemplate">
+            <Grid Margin="4">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="Auto" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+
+                <Ellipse Width="48" Height="48" Margin="0,0,12,0">
+                    <Ellipse.Fill>
+                        <ImageBrush ImageSource="{Binding ImagePath, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, Converter={converters:SafeImagePathConverter}, FallbackValue='pack://application:,,,/Images/logo.png', TargetNullValue='pack://application:,,,/Images/logo.png'}" Stretch="Uniform" />
+                    </Ellipse.Fill>
+                </Ellipse>
+
+                <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding Name}" FontSize="14" FontWeight="Bold" />
+                    <TextBlock Text="{Binding Description}" FontSize="11" Foreground="Gray" />
+                </StackPanel>
+            </Grid>
+        </DataTemplate>
+
+        <!-- Сам селектор -->
+        <ui:ComboBoxTemplateSelector x:Key="ProfileComboBoxSelector"
+                                        SelectedItemTemplate="{StaticResource SelectedProfileTemplate}"
+                                        DropDownItemTemplate="{StaticResource DropDownProfileTemplate}" />
+        
         <BooleanToVisibilityConverter x:Key="BooleanToVisibilityConverter"/>
         <converters:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
+        
+        <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+            <Style.Triggers>
+                <Trigger Property="IsEnabled" Value="False">
+                    <!-- Уменьшаем прозрачность всей кнопки до 40% -->
+                    <Setter Property="Opacity" Value="0.4" />
+                    <!-- При желании можно также изменить цвет на серый -->
+                    <Setter Property="Foreground" Value="Gray" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
     </base:BaseView.Resources>
     <b:Interaction.Triggers>
         <b:EventTrigger EventName="Closing">
@@ -37,62 +107,85 @@
             <w:TrayIconControl.TrayToolTip>
                 <StackPanel>
                     <TextBlock>
-                <Run Text="{Binding ApplicationStore.Name, UpdateSourceTrigger=PropertyChanged, StringFormat='\{0} '}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontSize="14"/>
-                <Run Foreground="{DynamicResource {x:Static SystemColors.AccentColorBrushKey}}" FontWeight="Bold" Text="{Binding Path=ApplicationStore.Version, UpdateSourceTrigger=PropertyChanged}"/>
+                        <Run Text="{Binding ApplicationStore.Name, UpdateSourceTrigger=PropertyChanged, StringFormat='\{0} '}" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontSize="16"/>
+                        <Run Foreground="{DynamicResource {x:Static SystemColors.AccentColorBrushKey}}" FontWeight="Bold" Text="{Binding Path=ApplicationStore.Version, UpdateSourceTrigger=PropertyChanged}" FontSize="16"/>
                     </TextBlock>
-                    <TextBlock Margin="0 5 0 0" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontSize="12" Text="{Binding Path=ProfileStore.CurrentProfile.Name, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, FallbackValue='Нет данных', StringFormat='Профиль - {0}'}"/>
-                    <TextBlock Margin="0 2 0 0" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontSize="12">
-                <Run Text="Версия ElvUI - "/>
-                <Run FontWeight="Bold" Text="{Binding Path=ProfileStore.CurrentProfile.Version, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, FallbackValue='Нет данных', TargetNullValue='Не установлен'}">
-                    <Run.Style>
-                         <Style TargetType="Run">
-                             <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.AccentColorBrushKey}}"/>
-                             <Style.Triggers>
-                                 <DataTrigger Binding="{Binding ProfileStore.CurrentProfile.Version, UpdateSourceTrigger=PropertyChanged, FallbackValue='1.0.0'}" Value="{x:Null}">
-                                     <Setter Property="Foreground" Value="#fc3232"/>
-                                 </DataTrigger>
-                             </Style.Triggers>
-                         </Style>
-                    </Run.Style> 
-                </Run>
-                <Run Text="("/>
-                <Run Text="{Binding Path=ProfileStore.CurrentProfile.Date, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, StringFormat='{}{0:dd.MM.yyyy}', FallbackValue='Нет данных', TargetNullValue='Нет данных'}"/>
-                <Run Text=")"/>
+                    
+                    <TextBlock Margin="0 10 0 0" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontWeight="SemiBold" FontSize="14" Text="{Binding Path=ProfileStore.CurrentGroup.Name, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, FallbackValue='Нет данных', StringFormat='Группа - {0}'}"/>
+                    
+                    <ItemsControl ItemsSource="{Binding ProfileStore.CurrentGroup.SubProfiles, UpdateSourceTrigger=PropertyChanged}" Margin="0 0 0 5">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0 2">
+                                    <TextBlock FontWeight="SemiBold" Foreground="{DynamicResource {x:Static SystemColors.AccentColorBrushKey}}" Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" FontSize="16"/>
+                                    <ItemsControl ItemsSource="{Binding Types, UpdateSourceTrigger=PropertyChanged}">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="Auto,Auto,Auto">
+                                                    <TextBlock FontStyle="Italic" Foreground="Gray" Width="40" Text="{Binding Type, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" Margin="0 0 20 0"/>
+                                                    <TextBlock FontStyle="Italic" Foreground="Gray" Grid.Column="1" Text="{Binding Version, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, StringFormat=Версия {0}, FallbackValue='-', TargetNullValue='-'}" Margin="0 0 10 0"/>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                    
+                    <!-- <TextBlock Margin="0 2 0 0" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontSize="12" Text="{Binding Path=ProfileStore.CurrentProfile.Name, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, FallbackValue='Нет данных', StringFormat='Подпрофиль - {0}'}"/> -->
+                    <TextBlock Margin="0 2 0 0" Foreground="{DynamicResource TextFillColorPrimaryBrush}">
+                        <Run Text="Версия ElvUI - "/>
+                        <Run FontWeight="Bold" Text="{Binding Path=AddonStore.ElvUi.Version, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, FallbackValue='Нет данных', TargetNullValue='Не установлен'}">
+                            <Run.Style>
+                                 <Style TargetType="Run">
+                                     <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.AccentColorBrushKey}}"/>
+                                     <Style.Triggers>
+                                         <DataTrigger Binding="{Binding AddonStore.ElvUi.Version, UpdateSourceTrigger=PropertyChanged, FallbackValue='1.0.0'}" Value="{x:Null}">
+                                             <Setter Property="Foreground" Value="#fc3232"/>
+                                         </DataTrigger>
+                                     </Style.Triggers>
+                                 </Style>
+                            </Run.Style>
+                        </Run>
+                        <Run Text="("/>
+                        <Run Text="{Binding Path=AddonStore.CheckDate, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, StringFormat='{}{0:dd.MM.yyyy}', FallbackValue='Нет данных', TargetNullValue='Нет данных'}"/>
+                        <Run Text=")"/>
                     </TextBlock>
-                    <TextBlock Margin="0 2 0 0" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontSize="12" Text="{Binding ProfileStore.CurrentProfile.InstallLocation, UpdateSourceTrigger=PropertyChanged, FallbackValue='Нет данных', Mode=TwoWay}" />
+                    <!-- <TextBlock Margin="0 2 0 0" Foreground="{DynamicResource TextFillColorPrimaryBrush}" FontSize="12" Text="{Binding ProfileStore.CurrentProfile.InstallLocation, UpdateSourceTrigger=PropertyChanged, FallbackValue='Нет данных', Mode=TwoWay}" /> -->
                     <TextBlock Foreground="{DynamicResource TextFillColorPrimaryBrush}" Visibility="{Binding AddonStore.ElapsedTime.IsRunning, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0 10 0 0">
-                <Run Text="Проверка обновлений аддона - "/>
-                <Run FontWeight="Bold" Text="{Binding AddonStore.ElapsedTime.Time, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
-                    <Run.Style>
-                        <Style TargetType="Run">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding AddonStore.ElapsedTime.Time, UpdateSourceTrigger=PropertyChanged, Converter={converters:TimeSpanToBooleanConverter}}" Value="True">
-                                    <Setter Property="Foreground" Value="#fc3232"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding AddonStore.ElapsedTime.Time, UpdateSourceTrigger=PropertyChanged, Converter={converters:TimeSpanToBooleanConverter}}" Value="False">
-                                  <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.AccentColorBrushKey}}"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Run.Style>    
-                </Run>
+                        <Run Text="Проверка обновлений аддона - "/>
+                        <Run FontWeight="Bold" Text="{Binding AddonStore.ElapsedTime.Time, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
+                            <Run.Style>
+                                <Style TargetType="Run">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding AddonStore.ElapsedTime.Time, UpdateSourceTrigger=PropertyChanged, Converter={converters:TimeSpanToBooleanConverter}}" Value="True">
+                                            <Setter Property="Foreground" Value="#fc3232"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding AddonStore.ElapsedTime.Time, UpdateSourceTrigger=PropertyChanged, Converter={converters:TimeSpanToBooleanConverter}}" Value="False">
+                                          <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.AccentColorBrushKey}}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Run.Style>    
+                        </Run>
                     </TextBlock>
                     <TextBlock Foreground="{DynamicResource TextFillColorPrimaryBrush}" Visibility="{Binding ApplicationStore.ElapsedTime.IsRunning, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, Converter={StaticResource BooleanToVisibilityConverter}}" Margin="0 2 0 0">
-                <Run Text="Проверка обновлений приложения - "/>
-                <Run FontWeight="Bold" Text="{Binding ApplicationStore.ElapsedTime.Time, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
-                    <Run.Style>
-                        <Style TargetType="Run">
-                            <Style.Triggers>
-                                <DataTrigger Binding="{Binding ApplicationStore.ElapsedTime.Time, UpdateSourceTrigger=PropertyChanged, Converter={converters:TimeSpanToBooleanConverter}}" Value="True">
-                                    <Setter Property="Foreground" Value="#fc3232"/>
-                                </DataTrigger>
-                                <DataTrigger Binding="{Binding ApplicationStore.ElapsedTime.Time, UpdateSourceTrigger=PropertyChanged, Converter={converters:TimeSpanToBooleanConverter}}" Value="False">
-                                  <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.AccentColorBrushKey}}"/>
-                                </DataTrigger>
-                            </Style.Triggers>
-                        </Style>
-                    </Run.Style>    
-                </Run>
+                        <Run Text="Проверка обновлений приложения - "/>
+                        <Run FontWeight="Bold" Text="{Binding ApplicationStore.ElapsedTime.Time, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
+                            <Run.Style>
+                                <Style TargetType="Run">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding ApplicationStore.ElapsedTime.Time, UpdateSourceTrigger=PropertyChanged, Converter={converters:TimeSpanToBooleanConverter}}" Value="True">
+                                            <Setter Property="Foreground" Value="#fc3232"/>
+                                        </DataTrigger>
+                                        <DataTrigger Binding="{Binding ApplicationStore.ElapsedTime.Time, UpdateSourceTrigger=PropertyChanged, Converter={converters:TimeSpanToBooleanConverter}}" Value="False">
+                                          <Setter Property="Foreground" Value="{DynamicResource {x:Static SystemColors.AccentColorBrushKey}}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Run.Style>    
+                        </Run>
                     </TextBlock>
                 </StackPanel>
             </w:TrayIconControl.TrayToolTip>
@@ -100,7 +193,7 @@
                 <ContextMenu>
                     <MenuItem IsEnabled="False" ToolTip="Установлен" Command="{Binding UpdateCommand}" Margin="0">
                         <MenuItem.Header>
-                            <TextBlock Text="{Binding AddonStore.InstallTime, StringFormat='{}{0:dd.MM.yyyy HH:mm}', UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, TargetNullValue='Нет данных'}"/>
+                            <TextBlock Text="{Binding AddonStore.CheckDate, StringFormat='{}{0:dd.MM.yyyy HH:mm}', UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, TargetNullValue='Нет данных'}"/>
                         </MenuItem.Header>
                         <MenuItem.Icon>
                             <!-- Timer -->
@@ -110,33 +203,33 @@
                                        VerticalAlignment="Center"/>
                         </MenuItem.Icon>
                     </MenuItem>
-                    <MenuItem Header="{Binding AddonStore.UpdateText, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" Command="{Binding UpdateCommand}" Margin="0"/>
-
-                    <MenuItem Header="Установить" Command="{Binding InstallCommand}" Margin="0">
-                        <MenuItem.Icon>
-                            <!-- Download -->
-                            <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}"
-                                       Text="&#xE896;"
-                                       HorizontalAlignment="Center"
-                                       VerticalAlignment="Center"/>
-                        </MenuItem.Icon>
-                    </MenuItem>
-                    <MenuItem IsEnabled="{Binding ProfileStore.CurrentProfile.IsInstalled, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, FallbackValue=False, TargetNullValue=False}" Header="Переустановить" Command="{Binding InstallForceCommand}" Margin="0"/>
-                    <MenuItem Header="Удалить" Command="{Binding DeleteCommand}" Margin="0">
-                        <MenuItem.Icon>
-                            <!-- Delete -->
-                            <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}"
-                                       Text="&#xE74D;"
-                                       Foreground="Red"/>
-                        </MenuItem.Icon>
-                    </MenuItem>
-                    <MenuItem Header="Проверить" Command="{Binding CheckAddonCommand}" Margin="0">
-                        <MenuItem.Icon>
-                            <!-- Refresh -->
-                            <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}"
-                                       Text="&#xE72C;"/>
-                        </MenuItem.Icon>
-                    </MenuItem>
+                    <!-- <MenuItem Header="{Binding AddonStore.UpdateText, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" Command="{Binding UpdateCommand}" Margin="0"/> -->
+                    <!-- -->
+                    <!-- <MenuItem Header="Установить" Command="{Binding InstallCommand}" Margin="0"> -->
+                    <!--     <MenuItem.Icon> -->
+                    <!--         ~1~ Download @1@ -->
+                    <!--         <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}" -->
+                    <!--                    Text="&#xE896;" -->
+                    <!--                    HorizontalAlignment="Center" -->
+                    <!--                    VerticalAlignment="Center"/> -->
+                    <!--     </MenuItem.Icon> -->
+                    <!-- </MenuItem> -->
+                    <!-- <MenuItem IsEnabled="{Binding ProfileStore.CurrentProfile.IsInstalled, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, FallbackValue=False, TargetNullValue=False}" Header="Переустановить" Command="{Binding InstallForceCommand}" Margin="0"/> -->
+                    <!-- <MenuItem Header="Удалить" Command="{Binding DeleteCommand}" Margin="0"> -->
+                    <!--     <MenuItem.Icon> -->
+                    <!--         ~1~ Delete @1@ -->
+                    <!--         <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}" -->
+                    <!--                    Text="&#xE74D;" -->
+                    <!--                    Foreground="Red"/> -->
+                    <!--     </MenuItem.Icon> -->
+                    <!-- </MenuItem> -->
+                    <!-- <MenuItem Header="Проверить" Command="{Binding CheckAddonCommand}" Margin="0"> -->
+                    <!--     <MenuItem.Icon> -->
+                    <!--         ~1~ Refresh @1@ -->
+                    <!--         <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}" -->
+                    <!--                    Text="&#xE72C;"/> -->
+                    <!--     </MenuItem.Icon> -->
+                    <!-- </MenuItem> -->
                     <Separator/>
                     <MenuItem
                         ToolTip="Проверить наличие новой версии приложения"
@@ -159,13 +252,6 @@
                         </MenuItem.Icon>
                     </MenuItem>
                     <Separator/>
-                    <MenuItem Header="Редактировать профиль" Command="{Binding EditProfileCommand}" Margin="0">
-                        <MenuItem.Icon>
-                            <!-- Payer Settings -->
-                            <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}"
-                                       Text="&#xEF58;"/>
-                        </MenuItem.Icon>
-                    </MenuItem>
                     <MenuItem IsEnabled="True" Header="Настройки" Command="{Binding SettingsCommand}" Margin="0">
                         <MenuItem.Icon>
                             <!-- Settings -->
@@ -197,131 +283,311 @@
                 </ContextMenu>
             </w:TrayIconControl.ContextMenu>
         </w:TrayIconControl>
-        <Grid IsEnabled="{Binding Path=IsBusy, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, Converter={StaticResource InverseBooleanConverter}}" Margin="5">
+        <!-- IsEnabled="{Binding Path=IsBusy, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, Converter={StaticResource InverseBooleanConverter}}" -->
+        <Grid Margin="5">
             <Grid.RowDefinitions>
-                <RowDefinition/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
                 <RowDefinition Height="Auto"/>
             </Grid.RowDefinitions>
 
+            
             <Grid Grid.Row="0">
+                <Menu x:Name="RootMenu">
+                    <Menu.Resources>
+                        <!-- Прокси-объект, который безопасно хранит текущий DataContext -->
+                        <utils:BindingProxy x:Key="DataProxy" Data="{Binding}" />
+                    </Menu.Resources>
+                    <MenuItem Header="Группа">
+                        <MenuItem IsEnabled="False">
+                            <MenuItem.Header>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding ProfileStore.CurrentGroup.Name, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, FallbackValue=Моя группа, StringFormat=Текущая группа: {0}}"/>
+                                    <TextBlock Text="{Binding ProfileStore.CurrentGroup.Description, FallbackValue=Описание}" FontSize="11" Foreground="Gray" />
+                                </StackPanel>
+                            </MenuItem.Header>
+                            <!-- <MenuItem.Icon> -->
+                            <!--     <Image Source="{Binding ProfileStore.CurrentGroup.ImagePath, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"></Image> -->
+                            <!-- </MenuItem.Icon> -->
+                        </MenuItem>
+                        <MenuItem Header="Сменить группу" ItemsSource="{Binding AppSettings.Profiles, UpdateSourceTrigger=PropertyChanged,Mode=TwoWay}">
+                            <MenuItem.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                                        <TextBlock Text="{Binding Description, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" FontSize="11" Foreground="Gray"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </MenuItem.ItemTemplate>
+                            <MenuItem.ItemContainerStyle>
+                                <Style TargetType="MenuItem">
+                                    <!-- Привязка к команде в основной ViewModel -->
+                                    <Setter Property="Command" 
+                                            Value="{Binding DataContext.ChangeGroupCommand, RelativeSource={RelativeSource AncestorType=Menu}}"/>
+                                    <!-- Передача текущего объекта Profile в команду -->
+                                    <Setter Property="CommandParameter" Value="{Binding}"/>
+                                </Style>
+                            </MenuItem.ItemContainerStyle>
+                        </MenuItem>
+                        <MenuItem Header="Добавить группу" Command="{Binding AddGroupCommand}"/>
+                        <MenuItem Header="Редактировать группу" Command="{Binding EditGroupCommand}"/>
+                        <MenuItem Header="Удалить группу" Command="{Binding DeleteGroupCommand}"/>
+                    </MenuItem>
+                    <MenuItem Header="Профиль" IsEnabled="{Binding ProfileStore.CurrentProfile.IsActive, FallbackValue=True, TargetNullValue=False}">
+                        <MenuItem IsEnabled="{Binding ProfileStore.CurrentProfile.IsActive, FallbackValue=False, TargetNullValue=False}">
+                            <!-- Объединяем динамическую коллекцию и статические элементы -->
+                            <MenuItem.ItemsSource>
+                                <CompositeCollection>
+                                    <!-- 1. Ваша динамическая коллекция -->
+                                    <CollectionContainer Collection="{Binding Data.ProfileStore.CurrentProfile.Types, Source={StaticResource DataProxy}}" />
+
+                                    <!-- 3. Любые статические пункты меню -->
+                                    <MenuItem Header="Установить" Command="{Binding InstallAddonInProfileCommand}" CommandParameter="{Binding ProfileStore.CurrentProfile}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}" Text="&#xE896;"/>
+                                        </MenuItem.Icon>    
+                                    </MenuItem>
+                                    <MenuItem Header="Проверить" Command="{Binding CheckAddonInProfileCommand}" CommandParameter="{Binding ProfileStore.CurrentProfile}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}" Text="&#xE9D9;"/>
+                                        </MenuItem.Icon>    
+                                    </MenuItem>
+                                    <MenuItem Header="Удалить" Command="{Binding DeleteAddonInProfileCommand}" CommandParameter="{Binding ProfileStore.CurrentProfile}">
+                                        <MenuItem.Icon>
+                                            <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}" Foreground="IndianRed" Padding="2" Text="&#xE74D;"/>
+                                        </MenuItem.Icon>
+                                    </MenuItem>
+                                </CompositeCollection>
+                            </MenuItem.ItemsSource>
+                            <MenuItem.Header>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding ProfileStore.CurrentProfile.Name, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, FallbackValue=Текущий профиль: не выбран, StringFormat=Текущий профиль: {0}}" Margin="0 0 10 0"/>
+                                    <TextBlock Text="{Binding ProfileStore.CurrentProfile.InstallLocation, FallbackValue=Нет данных}" FontSize="11" Foreground="Gray" />
+                                </StackPanel>
+                            </MenuItem.Header>
+                            <MenuItem.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <Grid ColumnDefinitions="Auto,Auto">
+                                            <TextBlock FontWeight="SemiBold" VerticalAlignment="Center" Text="{Binding Type}" Opacity="0.75" Grid.Column="0"/>
+                                            <TextBlock Margin="5 0 0 0" Grid.Column="1" VerticalAlignment="Center" Text="{Binding Version, TargetNullValue='(не установлена)', FallbackValue='(не установлена)', StringFormat=({0})}" Opacity="0.75"/>
+
+                                        </Grid>
+                                        <TextBlock Grid.Column="3" Margin="0 0 15 0" VerticalAlignment="Center" Text="{Binding Mode, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, FallbackValue={x:Static stores:EAddonMode.None}, Converter={converters:EnumDescriptionConverter}}"
+                                                   FontSize="11" Foreground="Gray"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </MenuItem.ItemTemplate>
+                        </MenuItem>
+                        <MenuItem Header="Сменить профиль (В разработке)" ItemsSource="{Binding ProfileStore.CurrentGroup.SubProfiles, UpdateSourceTrigger=PropertyChanged,Mode=TwoWay}">
+                            <MenuItem.ItemTemplate>
+                                <DataTemplate>
+                                    <StackPanel>
+                                        <TextBlock Text="{Binding Name, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                                        <TextBlock Text="{Binding InstallLocation, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" FontSize="11" Foreground="Gray"/>
+                                    </StackPanel>
+                                </DataTemplate>
+                            </MenuItem.ItemTemplate>
+                            <!-- <MenuItem.ItemContainerStyle> -->
+                            <!--     <Style TargetType="MenuItem"> -->
+                            <!--         ~1~ Привязка к команде в основной ViewModel @1@ -->
+                            <!--         <Setter Property="Command"  -->
+                            <!--                 Value="{Binding DataContext.ChangeGroupCommand, RelativeSource={RelativeSource AncestorType=Menu}}"/> -->
+                            <!--         ~1~ Передача текущего объекта Profile в команду @1@ -->
+                            <!--         <Setter Property="CommandParameter" Value="{Binding}"/> -->
+                            <!--     </Style> -->
+                            <!-- </MenuItem.ItemContainerStyle> -->
+                        </MenuItem>
+                        <Separator/>
+                        <MenuItem Header="Установить"/>
+                        <MenuItem Header="Проверить"/>
+                        <MenuItem Header="Удалить"/>
+                        <Separator/>
+                        <MenuItem Header="Добавить профиль" Command="{Binding AddSubProfileCommand}"/>
+                        <MenuItem Header="Редактировать профиль" Command="{Binding EditProfileCommand}">
+                            <MenuItem.Icon>
+                                <!-- Payer Settings -->
+                                <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}"
+                                           Text="&#xEF58;"/>
+                            </MenuItem.Icon>
+                        </MenuItem>
+                            <MenuItem Header="Удалить профиль" Command="{Binding DeleteProfileCommand}">
+                            <MenuItem.Icon>
+                                <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}" Foreground="IndianRed" Padding="2" Text="&#xE74D;"/>
+                            </MenuItem.Icon>
+                        </MenuItem>
+                        </MenuItem>
+                    <MenuItem Header="Управление">
+                        <MenuItem Header="Настройки" Command="{Binding SettingsCommand}">
+                            <MenuItem.Icon>
+                                <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}"
+                                           Text="&#xE713;"/>
+                            </MenuItem.Icon>
+                        </MenuItem>
+                    </MenuItem>
+                    <MenuItem Header="Помощь">
+                        <MenuItem Header="Что нового" Command="{Binding ShowNewVersionCommand}">
+                            <MenuItem.Icon>
+                                <!-- Question -->
+                                <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}"
+                                           Text="&#xE897;"/>
+                            </MenuItem.Icon>
+                        </MenuItem>
+                    </MenuItem>
+                </Menu>
+            </Grid>
+            <Grid Grid.Row="1">
+                <ComboBox Margin="0 0 0 5"
+                          IsEnabled="{Binding IsBusy, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, Converter={StaticResource InverseBooleanConverter}}"
+                          VerticalAlignment="Center" HorizontalAlignment="Stretch"
+                          SelectedItem="{Binding Path=ProfileStore.CurrentGroup, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                          IsEditable="False"
+                          ItemsSource="{Binding Path=AppSettings.Profiles}"
+                          ItemTemplateSelector="{DynamicResource ProfileComboBoxSelector}">
+                    <!--<b:Interaction.Triggers>
+                        <b:EventTrigger EventName="SelectionChanged">
+                            <b:InvokeCommandAction Command="{Binding ProfileSelectedCommand}"/>
+                        </b:EventTrigger>
+                    </b:Interaction.Triggers>-->
+                </ComboBox>
+            </Grid>
+            <Grid Margin="0 0 0 5" Grid.Row="2">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
-                    <RowDefinition Height="*"/>
-                    <RowDefinition/>
                 </Grid.RowDefinitions>
-                <Grid Grid.Row="2" Grid.RowSpan="2">
-                    <!-- <ui:ProgressRing VerticalAlignment="Center" Width="30" Height="30" Margin="0 20 0 0" Foreground="DodgerBlue" IsActive="{Binding IsBusy, UpdateSourceTrigger=PropertyChanged}" /> -->
-                </Grid>
-                <Grid Grid.Row="0">
-                    <Grid Margin="0 5">
-                        <Grid.RowDefinitions>
-                            <RowDefinition/>
-                            <RowDefinition Height="auto"/>
-                        </Grid.RowDefinitions>
-                        <StackPanel HorizontalAlignment="Center" Orientation="Horizontal" Grid.Row="1">
-                            <Button
-                                ToolTip="Новый профиль"
-                                Style="{DynamicResource AccentButtonStyle}"
-                                Command="{Binding AddProfileCommand}"
-                                Content="Новый профиль"
-                                Margin="0 0 0 0">
-                            </Button>
-                            <Button ToolTip="Редактировать профиль"
-                                    Margin="5 0 5 0"  
-                                    Content="Редактировать профиль"
-                                    Command="{Binding EditProfileCommand}">
-                            </Button>
-                            <Button ToolTip="Удалить профиль"
-                                    Content="Удалить профиль"
-                                    Command="{Binding DeleteProfileCommand}">
-                            </Button>
-                        </StackPanel>
-
-                        <ComboBox Grid.Row="0" Margin="0 0 0 10"
-                         VerticalAlignment="Center" HorizontalAlignment="Stretch"
-                        SelectedItem="{Binding Path=ProfileStore.CurrentProfile, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" DisplayMemberPath="Name" IsEditable="False"
-                        ItemsSource="{Binding Path=AppSettings.Profiles}">
-                            <b:Interaction.Triggers>
-                                <b:EventTrigger EventName="SelectionChanged">
-                                    <b:InvokeCommandAction Command="{Binding ProfileSelectedCommand}"/>
-                                </b:EventTrigger>
-                            </b:Interaction.Triggers>
-                        </ComboBox>
-                    </Grid>
-                </Grid>
-                <Grid Grid.Row="1" Margin="0 10 0 0">
+                <ListView Grid.Row="1" Margin="0 0 0 6"
+                          SelectionMode="Single"
+                          ScrollViewer.VerticalScrollBarVisibility="Auto"
+                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                          ScrollViewer.CanContentScroll="False"
+                          VirtualizingPanel.ScrollUnit="Pixel"
+                                  SelectedItem="{Binding ProfileStore.CurrentProfile, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
+                                  ItemsSource="{Binding ProfileStore.CurrentGroup.SubProfiles}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0 1" Padding="0 5">
+                                <Grid RowDefinitions="Auto,*" IsEnabled="{Binding IsActive, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
+                                    <Grid ColumnDefinitions="*,Auto">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold"/>
+                                            <TextBlock Text="{Binding InstallLocation}" Margin="0 5 0 0" FontSize="11" Foreground="Gray"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <ItemsControl Grid.Row="1" ItemsSource="{Binding Types, UpdateSourceTrigger=PropertyChanged}" Margin="0 20 0 0">
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Grid ColumnDefinitions="Auto, Auto, Auto, *, Auto, Auto" Margin="0 3 0 0">
+                                                    <TextBlock Text=" ·  " Grid.Column="0" VerticalAlignment="Center"/>
+                                                    <TextBlock FontWeight="SemiBold" Width="70" VerticalAlignment="Center" Text="{Binding Type}" Opacity="0.75" Grid.Column="1"/>
+                                                    <!-- <TextBlock Grid.Column="3" VerticalAlignment="Center" Margin="5 0 0 0" Text="{Binding PathToAddon, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/> -->
+                                                    <TextBlock Grid.Column="2" VerticalAlignment="Center" Text="{Binding Version, TargetNullValue='-', FallbackValue='Нет данных'}" Opacity="0.75"/>
+                                                    <TextBlock Grid.Column="4" Margin="0 0 15 0" VerticalAlignment="Center" Text="{Binding Mode, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, FallbackValue={x:Static stores:EAddonMode.None}, Converter={converters:EnumDescriptionConverter}}"/>
+                                                    <WrapPanel Grid.Column="5" HorizontalAlignment="Right">
+                                                        <Button Margin="0 0 5 0" Command="{Binding DataContext.InstallAddonCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}">
+                                                            <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}" Text="&#xE896;"/>
+                                                        </Button>
+                                                        <Button Margin="0 0 5 0" Command="{Binding DataContext.CheckAddonCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}">
+                                                            <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}" Text="&#xE9D9;"/>
+                                                        </Button>
+                                                        <Button Margin="0 0 5 0" Command="{Binding DataContext.DeleteAddonCommand, RelativeSource={RelativeSource AncestorType=ListView}}" CommandParameter="{Binding}">
+                                                            <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}" Text="&#xE74D;" Foreground="IndianRed"/>
+                                                        </Button>
+                                                    </WrapPanel>
+                                                </Grid>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                    <!--<b:Interaction.Triggers>
+                        <b:EventTrigger EventName="SelectionChanged">
+                            <b:InvokeCommandAction Command="{Binding ProfileSelectedCommand}"/>
+                        </b:EventTrigger>
+                    </b:Interaction.Triggers>-->
+                </ListView>
+            </Grid>
+            <Grid Grid.Row="3" Margin="0 5" RowDefinitions="*,Auto">
+                <Grid Grid.Row="0" Margin="0 10 0 0" Grid.ColumnSpan="3">
                     <Image Source="../Images/logo.png" HorizontalAlignment="Center"
-                       VerticalAlignment="Center" Stretch="Uniform" Width="120"
-                SnapsToDevicePixels="True" Margin="5"></Image>
+                           VerticalAlignment="Center" Stretch="Uniform" Height="90"
+                           SnapsToDevicePixels="True" Margin="0 5 0 15"></Image>
                 </Grid>
-
-                <StackPanel Orientation="Horizontal" Grid.Row="2" HorizontalAlignment="Center">
-                    <TextBlock Text="{Binding AddonStore.TextVersionInfo, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                <StackPanel Orientation="Horizontal" Grid.Row="1" Grid.ColumnSpan="3" HorizontalAlignment="Center" Margin="0 0 0 5">
+                    <TextBlock Text="{Binding AddonStore.ElvUi.Version, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, StringFormat='Текущая версия аддона на сервере {0}', FallbackValue='Версия неизвестна'}"/>
                 </StackPanel>
             </Grid>
-            <Grid Grid.Row="1">
+            <Grid Grid.Row="4" Margin="0 10 0 15" VerticalAlignment="Bottom">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition/>
                     <ColumnDefinition Width="Auto"/>
                     <ColumnDefinition/>
                 </Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Center">
-                    <Grid ToolTip="{Binding Path=AddonStore.UpdateToolTipText, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">
-                        <Button
-                             VerticalContentAlignment="Center" Margin="0 0 0 0"
-                        HorizontalAlignment="Center"
-                        ToolTip="{Binding Path=AddonStore.UpdateToolTipText, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
-                        Content="{Binding Path=AddonStore.UpdateText, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, TargetNullValue='Обновить', FallbackValue='Обновить'}"
-                        Command="{Binding UpdateCommand}"/>
-
-                    </Grid>
-                    <Button
-                        HorizontalAlignment="Center"
-                        Margin="5 0 5 0"
-                        Visibility="Visible"
-                        ToolTip="Установить"
-                        Content="Установить"
-                        Style="{DynamicResource AccentButtonStyle}"
-                        Command="{Binding InstallCommand}"/>
-                    <Button
-                        HorizontalAlignment="Center" 
-                        Margin="0 0 5 0"
-                            Content="Переустановить"
-                        ToolTip="Переустановить"
-                        Command="{Binding InstallForceCommand}"/>
-                    <Button 
-                        HorizontalAlignment="Right"
-                        Margin="0 0 5 0"
-                        ToolTip="Проверить наличие новой версии аддона"
-                        Content="Проверить"
-                        Command="{Binding CheckAddonCommand}">
-                    </Button>
-                    <Button 
-                    HorizontalAlignment="Right"
-                    Margin="0 0 5 0"
-                    ToolTip="Удалить аддон"
-                    Content="Удалить"
-                    Command="{Binding DeleteCommand}">
-                    </Button>
-                </StackPanel>
-                <StackPanel Grid.Column="2" Orientation="Horizontal" HorizontalAlignment="Right">
-                    <Button Style="{DynamicResource AccentButtonStyle}"
-                    HorizontalAlignment="Right"
-                    Margin="5 0 0 0"
-                    ToolTip="Настройки"
-                    Padding="10 7.5"
-                    Command="{Binding SettingsCommand}">
-                        <Button.Content>
-                            <!-- Settings -->
-                            <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}"
-                                       Text="&#xE713;"/>
-                        </Button.Content>
-                    </Button>
-                </StackPanel>
+                <!-- <StackPanel Grid.Column="1" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Center"> -->
+                <!--     <Grid ToolTip="{Binding Path=AddonStore.UpdateToolTipText, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"> -->
+                <!--         <Button -->
+                <!--              VerticalContentAlignment="Center" Margin="0 0 0 0" -->
+                <!--         HorizontalAlignment="Center" -->
+                <!--         ToolTip="{Binding Path=AddonStore.UpdateToolTipText, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" -->
+                <!--         Content="{Binding Path=AddonStore.UpdateText, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, TargetNullValue='Обновить', FallbackValue='Обновить'}" -->
+                <!--         Command="{Binding UpdateCommand}"/> -->
+                <!-- -->
+                <!--     </Grid> -->
+                <!--     <Button -->
+                <!--         HorizontalAlignment="Center" -->
+                <!--         Margin="5 0 5 0" -->
+                <!--         Visibility="Visible" -->
+                <!--         ToolTip="Установить" -->
+                <!--         Content="Установить" -->
+                <!--         Style="{DynamicResource AccentButtonStyle}" -->
+                <!--         Command="{Binding InstallCommand}"/> -->
+                <!--     <Button -->
+                <!--         HorizontalAlignment="Center"  -->
+                <!--         Margin="0 0 5 0" -->
+                <!--             Content="Переустановить" -->
+                <!--         ToolTip="Переустановить" -->
+                <!--         Command="{Binding InstallForceCommand}"/> -->
+                <!--     <Button  -->
+                <!--         HorizontalAlignment="Right" -->
+                <!--         Margin="0 0 5 0" -->
+                <!--         ToolTip="Проверить наличие новой версии аддона" -->
+                <!--         Content="Проверить" -->
+                <!--         Command="{Binding CheckAddonCommand}"> -->
+                <!--     </Button> -->
+                <!--     <Button  -->
+                <!--     HorizontalAlignment="Right" -->
+                <!--     Margin="0 0 5 0" -->
+                <!--     ToolTip="Удалить аддон" -->
+                <!--     Content="Удалить" -->
+                <!--     Command="{Binding DeleteCommand}"> -->
+                <!--     </Button> -->
+                <!-- </StackPanel> -->
+                <!-- <StackPanel Grid.Column="2" Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right"> -->
+                <!--     <Button Style="{DynamicResource AccentButtonStyle}" -->
+                <!--     HorizontalAlignment="Right" -->
+                <!--     Margin="5 0 0 0" -->
+                <!--     ToolTip="Настройки" -->
+                <!--     Padding="10 7.5" -->
+                <!--     Command="{Binding SettingsCommand}"> -->
+                <!--         <Button.Content> -->
+                <!--             ~1~ Settings @1@ -->
+                <!--             <TextBlock FontFamily="{DynamicResource SymbolThemeFontFamily}" -->
+                <!--                        Text="&#xE713;"/> -->
+                <!--         </Button.Content> -->
+                <!--     </Button> -->
+                <!-- </StackPanel> -->
             </Grid>
-            <ProgressBar Grid.Row="2" Minimum="0" Maximum="1" IsIndeterminate="{Binding AddonStore.IsInstalling, UpdateSourceTrigger=PropertyChanged}"
+            <ProgressBar VerticalAlignment="Bottom" Grid.Row="5" Minimum="0" Maximum="1" IsIndeterminate="{Binding AddonStore.IsInstalling, UpdateSourceTrigger=PropertyChanged}"
                 Value="{Binding Path=AddonStore.Progress, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"
                 Visibility="{Binding AddonStore.IsDownloading, Converter={StaticResource BooleanToVisibilityConverter}}"/>
         </Grid>

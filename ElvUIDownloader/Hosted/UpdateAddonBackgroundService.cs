@@ -2,7 +2,6 @@
 using ElvUIDownloader.Models;
 using ElvUIDownloader.Services;
 using ElvUIDownloader.Stores;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using System.Threading;
 
@@ -20,14 +19,14 @@ public class UpdateAddonBackgroundService : BaseBackgroundService
     public UpdateAddonBackgroundService(
         ILogger<UpdateAddonBackgroundService> logger,
         AddonStore updateAddonStore,
-        AppSettings appsettings,
+        AppSettings appSettings,
         UpdateAddonService updateAddonService) : base(logger)
     {
         WaitingTimeAfterCompleted = TimeSpan.FromSeconds(1);
         _updateAddonStore = updateAddonStore;
         _updateAddonService = updateAddonService;
 
-        _appSettings = appsettings;
+        _appSettings = appSettings;
         _appSettings.UpdateAddonInfo.PropertyChanged += UpdateAddonInfo_PropertyChanged;
         _updateAddonStore.ElapsedTime.Time = _appSettings.UpdateAddonInfo.GetTimeInterval();
     }
@@ -42,18 +41,19 @@ public class UpdateAddonBackgroundService : BaseBackgroundService
         //}
     }
 
-    public override async Task RunAsync(CancellationToken cancellationToken = default)
+    protected override async Task RunAsync(CancellationToken cancellationToken = default)
     {
         if (_updateAddonStore.ElapsedTime.Time.TotalSeconds > 0)
         {
             return;
         }
 
-        Logger.LogInformation("Выполнение проверки аддона");
+        Logger.LogInformation("Проверка и обновление аддона во всех активных профилях");
 
+        await _updateAddonService.CheckInfoAsync(cancellationToken);
         await _updateAddonService.CheckAsync(cancellationToken);
 
-        Logger.LogInformation("Проверка аддона завершена");
+        Logger.LogInformation("Проверка активных профилей завершена");
 
         _updateAddonStore.ElapsedTime.Time = _appSettings.UpdateAddonInfo.GetTimeInterval();
         _updateAddonStore.ElapsedTime.Start();

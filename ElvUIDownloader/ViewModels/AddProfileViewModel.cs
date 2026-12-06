@@ -3,8 +3,21 @@ using System.Threading;
 using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using ElvUIDownloader.Models;
+using ElvUIDownloader.Models.Enums;
 
 namespace ElvUIDownloader.ViewModels;
+
+/// <summary>
+/// 
+/// </summary>
+public partial class GameTypeProfileModel : ObservableObject
+{
+    [ObservableProperty]
+    public required partial EGameType Type { get; set; }
+    
+    [ObservableProperty]
+    public partial bool IsChecked { get; set; }
+}
 
 /// <summary>
 /// 
@@ -18,8 +31,21 @@ public partial class AddProfileViewModel : ViewModelBase
 
         Types =
         [
-            EGameType.Retail,
-            EGameType.Classic
+            new GameTypeProfileModel
+            {
+                Type = EGameType.Retail,
+                IsChecked = false
+            },
+            new GameTypeProfileModel
+            {
+                Type = EGameType.Classic,
+                IsChecked = false
+            },
+            new GameTypeProfileModel
+            { 
+                Type = EGameType.Forever,
+                IsChecked = false
+            }
         ];
 
         Profile = new ProfileModel();
@@ -32,13 +58,18 @@ public partial class AddProfileViewModel : ViewModelBase
     public partial bool IsManualSelectDirectory { get; set; }
 
     [ObservableProperty]
-    public partial ObservableCollection<EGameType> Types { get; set; }
+    public partial ObservableCollection<GameTypeProfileModel> Types { get; set; }
 
     [ObservableProperty]
-    public partial List<string> InstalledWows { get; set; }
+    public partial List<string> InstalledWows { get; set; } = [];
 
     [ObservableProperty]
     public partial string? SelectedInstalledWow { get; set; }
+
+    [ObservableProperty]
+    public partial string ValidationMessage { get; set; } = string.Empty;
+
+    public List<string> ExistingNames { get; set; } = [];
 
     partial void OnSelectedInstalledWowChanged(string? value)
     {
@@ -66,10 +97,31 @@ public partial class AddProfileViewModel : ViewModelBase
 
         return Task.CompletedTask;
     }
-    
+
+
     [RelayCommand]
     private Task SaveProfileAsync(CancellationToken cancellationToken = default)
     {
+        var name = Profile.Name.Trim();
+        if (string.IsNullOrWhiteSpace(name))
+        {
+            ValidationMessage = "Введите название подпрофиля.";
+            return Task.CompletedTask;
+        }
+
+        if (name.IndexOfAny(Path.GetInvalidFileNameChars()) >= 0)
+        {
+            ValidationMessage = "В названии есть недопустимые символы.";
+            return Task.CompletedTask;
+        }
+
+        if (ExistingNames.Contains(name, StringComparer.OrdinalIgnoreCase))
+        {
+            ValidationMessage = "Подпрофиль с таким названием уже существует в этой группе.";
+            return Task.CompletedTask;
+        }
+
+        Profile.Name = name;
         DialogResult = true;
         return Task.CompletedTask;
     }

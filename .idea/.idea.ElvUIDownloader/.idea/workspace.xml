@@ -14,16 +14,39 @@
   </component>
   <component name="ChangeListManager">
     <list default="true" id="d9484a9e-0ff0-48b8-b8c4-55fba861d604" name="Changes" comment="">
+      <change afterPath="$PROJECT_DIR$/ElvUIDownloader/DI/DialogService.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ElvUIDownloader/Models/Enums/EGameType.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ElvUIDownloader/Models/GameTypeModel.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ElvUIDownloader/Models/Messages/ProfileChangedMessage.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ElvUIDownloader/Utils/Converters/SafeImagePathConverter.cs" afterDir="false" />
+      <change afterPath="$PROJECT_DIR$/ElvUIDownloader/Utils/UI/ComboBoxTemplateSelector.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/.idea.ElvUIDownloader/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/.idea.ElvUIDownloader/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/App.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/App.xaml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ElvUIDownloader/App.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/App.xaml.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/DI/IDialogService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/DI/IDialogService.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ElvUIDownloader/ElvUIDownloader.csproj" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/ElvUIDownloader.csproj" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Hosted/Base/BaseBackgroundService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Hosted/Base/BaseBackgroundService.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Hosted/InstallAddonBackgroundService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Hosted/InstallAddonBackgroundService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Hosted/InstallApplicationBackgroundService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Hosted/InstallApplicationBackgroundService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Hosted/UpdateAddonBackgroundService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Hosted/UpdateAddonBackgroundService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Hosted/UpdateApplicationBackgroundService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Hosted/UpdateApplicationBackgroundService.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Models/AppSettings.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Models/AppSettings.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Models/ProfileModel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Models/ProfileModel.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Services/UpdateAddonService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Services/UpdateAddonService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Services/UpdateApplicationService.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Services/UpdateApplicationService.cs" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Utils/DirectoryInfoEx.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Utils/DirectoryInfoEx.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Stores/AddonStore.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Stores/AddonStore.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Stores/ApplicationStore.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Stores/ApplicationStore.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Stores/ProfileStore.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Stores/ProfileStore.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Utils/Converters/EnumDescriptionConverter.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Utils/Converters/EnumDescriptionConverter.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/ViewModels/AddProfileViewModel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/ViewModels/AddProfileViewModel.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/ViewModels/Base/ViewModelBase.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/ViewModels/Base/ViewModelBase.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ElvUIDownloader/ViewModels/MainViewModel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/ViewModels/MainViewModel.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/ViewModels/SettingsViewModel.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/ViewModels/SettingsViewModel.cs" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Views/AddProfileView.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Views/AddProfileView.xaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Views/AddProfileView.xaml.cs" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Views/AddProfileView.xaml.cs" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Views/MainView.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Views/MainView.xaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Views/NewVersionView.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Views/NewVersionView.xaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/Views/SettingsView.xaml" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/Views/SettingsView.xaml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/ElvUIDownloader/readme.md" beforeDir="false" afterPath="$PROJECT_DIR$/ElvUIDownloader/readme.md" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -49,18 +72,28 @@
   }
 }</component>
   <component name="HighlightingSettingsPerFile">
+    <setting file="file://$USER_HOME$/AppData/Local/Temp/SourceGeneratedDocuments/048AB4D57716E805F3C21B4B/CommunityToolkit.Mvvm.SourceGenerators/CommunityToolkit.Mvvm.SourceGenerators.RelayCommandGenerator/ElvUIDownloader.ViewModels.MainViewModel.InstallAddonAsync.g.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/019a725d56cb4df8969df2457a43cfe1f17728/53/db8158f1/XamlReader.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/3ea89fc8cefa4f13b023c2952a3b165859750/2d/7413c5b1/EventLogType.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/47f87616cc4440db91dba39140060003f4a750/6c/49adaac4/MethodBaseInvoker.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/DecompilerCache/decompiler/541fb49d27124d3e8efc82ce092c858513728/ce/98d7deef/ObservableCollection`1.cs" root0="SKIP_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/595f49789e46c948f10ab6c3737a7ab0f89a87d369d6e81564ea7a27d6df1/IAsyncRelayCommand.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/823a55a44235a82bb5b699f3503a8ea8aaed43d77afde74a37843abbf1e43/ObservableObject.cs" root0="SKIP_HIGHLIGHTING" />
+    <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/d5f9ed2178f3d3dcf1fd45e7604d8217cd25a16edff8d7dc27769ff7c958e6/RelayCommand{T}.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$APPLICATION_CONFIG_DIR$/resharper-host/SourcesCache/ff99329420e85b735f8bfd7e8fab9e60f746fcb066ba31a17d67c2edc28866/FileConfigurationProvider.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/ElvUIDownloader/App.xaml" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/ElvUIDownloader/App.xaml.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/ElvUIDownloader/DI/IDialogService.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/ElvUIDownloader/HttpClientExtensions.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/ElvUIDownloader/Models/AppSettings.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/ElvUIDownloader/Models/Enums/EGameType.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/ElvUIDownloader/Models/GameTypeModel.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/ElvUIDownloader/Models/MessageModel.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/ElvUIDownloader/Models/Messages/ProfileChangedMessage.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/ElvUIDownloader/Models/ProfileModel.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/ElvUIDownloader/Services/UpdateAddonService.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/ElvUIDownloader/Utils/Converters/SafeImagePathConverter.cs" root0="FORCE_HIGHLIGHTING" />
+    <setting file="file://$PROJECT_DIR$/ElvUIDownloader/Utils/UI/ComboBoxTemplateSelector.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/ElvUIDownloader/ViewModels/MainViewModel.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/ElvUIDownloader/Views/Base/BaseView.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/ElvUIDownloader/Views/MainView.xaml" root0="FORCE_HIGHLIGHTING" />
@@ -68,13 +101,6 @@
     <setting file="file://$PROJECT_DIR$/ElvUIDownloader/Views/SettingsView.xaml.cs" root0="FORCE_HIGHLIGHTING" />
     <setting file="file://$PROJECT_DIR$/ElvUIDownloader/appsettings.json" root0="FORCE_HIGHLIGHTING" />
     <setting file="mock:///Immediate Window" root0="FORCE_HIGHLIGHTING" />
-    <setting file="mock://D:/Projects/ElvUIDownloader/ElvUIDownloader/App.xaml.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://D:/Projects/ElvUIDownloader/ElvUIDownloader/Hosted/Base/BaseBackgroundService.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://D:/Projects/ElvUIDownloader/ElvUIDownloader/Hosted/InstallAddonBackgroundService.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://D:/Projects/ElvUIDownloader/ElvUIDownloader/Services/UpdateAddonService.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://D:/Projects/ElvUIDownloader/ElvUIDownloader/Services/UpdateApplicationService.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://D:/Projects/ElvUIDownloader/ElvUIDownloader/ViewModels/MainViewModel.cs" root0="SKIP_HIGHLIGHTING" />
-    <setting file="mock://D:/Projects/ElvUIDownloader/ElvUIDownloader/Views/MainView.xaml" root0="SKIP_HIGHLIGHTING" />
   </component>
   <component name="JsBowerSettings">
     <bower-package value="" />
@@ -102,14 +128,14 @@
     &quot;RunOnceActivity.typescript.service.memoryLimit.init&quot;: &quot;true&quot;,
     &quot;cidr.known.project.marker&quot;: &quot;true&quot;,
     &quot;codeWithMe.voiceChat.enabledByDefault&quot;: &quot;false&quot;,
-    &quot;git-widget-placeholder&quot;: &quot;dev&quot;,
+    &quot;git-widget-placeholder&quot;: &quot;master&quot;,
     &quot;ignore.virus.scanning.warn.message&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.eslint&quot;: &quot;true&quot;,
     &quot;node.js.detected.package.tslint&quot;: &quot;true&quot;,
     &quot;node.js.selected.package.eslint&quot;: &quot;(autodetect)&quot;,
     &quot;node.js.selected.package.tslint&quot;: &quot;(autodetect)&quot;,
     &quot;nodejs_package_manager_path&quot;: &quot;npm&quot;,
-    &quot;settings.editor.selected.configurable&quot;: &quot;reference.settingsdialog.IDE.editor.colors.ConsoleFont&quot;,
+    &quot;settings.editor.selected.configurable&quot;: &quot;editor.preferences.gutterIcons&quot;,
     &quot;vue.rearranger.settings.migration&quot;: &quot;true&quot;
   }
 }</component>
@@ -211,10 +237,24 @@
           <properties exception="System.Threading.ThreadAbortException" breakIfHandledByOtherCode="false" displayValue="System.Threading.ThreadAbortException" />
           <option name="timeStamp" value="3" />
         </breakpoint>
+        <line-breakpoint enabled="true" type="DotNet Breakpoints">
+          <url>file://$PROJECT_DIR$/ElvUIDownloader/ViewModels/MainViewModel.cs</url>
+          <line>772</line>
+          <properties documentPath="D:\Projects\ElvUIDownloader\ElvUIDownloader\ViewModels\MainViewModel.cs" containingFunctionPresentation="Lambda expression inside Method 'AddGroupAsync'">
+            <startOffsets>
+              <option value="25448" />
+            </startOffsets>
+            <endOffsets>
+              <option value="25485" />
+            </endOffsets>
+          </properties>
+          <option name="timeStamp" value="6" />
+        </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>
     <pin-to-top-manager>
       <pinned-members>
+        <PinnedItemInfo parentTag="Type#ElvUIDownloader.Models.GameTypeModel" memberName="Type" />
         <PinnedItemInfo parentTag="Type#ElvUIDownloader.Models.HeaderModel" memberName="Date" />
         <PinnedItemInfo parentTag="Type#ElvUIDownloader.Models.MessageModel" memberName="Header" />
         <PinnedItemInfo parentTag="Type#ElvUIDownloader.Models.HeaderModel" memberName="Version" />

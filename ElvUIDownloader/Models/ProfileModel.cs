@@ -1,22 +1,21 @@
-﻿using System.Text.Json.Serialization;
-using CommunityToolkit.Mvvm.ComponentModel;
+﻿using CommunityToolkit.Mvvm.ComponentModel;
+using ElvUIDownloader.Models.Enums;
+using ElvUIDownloader.Stores;
+using System.Collections.ObjectModel;
+using System.Text.Json.Serialization;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace ElvUIDownloader.Models;
 
-/// <summary>
-/// 
-/// </summary>
-public enum EGameType
-{
-    Retail,
-    Classic
-}
 
 /// <summary>
-/// 
+/// Профиль
 /// </summary>
 public partial class ProfileModel : ObservableObject
 {
+    [ObservableProperty]
+    public partial bool IsActive { get; set; } = true;
+
     /// <summary>
     /// 
     /// </summary>
@@ -28,13 +27,13 @@ public partial class ProfileModel : ObservableObject
     /// </summary>
     [ObservableProperty]
     public partial string? InstallLocation { get; set; }
-
+    
     /// <summary>
     /// Тип игры
     /// </summary>
     [ObservableProperty]
-    public partial EGameType Type { get; set; }
-
+    public partial ObservableCollection<GameTypeModel> Types { get; set; } = [];
+    
     /// <summary>
     /// 
     /// </summary>
@@ -47,22 +46,22 @@ public partial class ProfileModel : ObservableObject
     [ObservableProperty]
     public partial bool IsForceUpdate { get; set; }
 
-    /// <summary>
-    /// 
-    /// </summary>
-    [JsonIgnore]
-    [ObservableProperty]
-    public partial bool IsInstalled { get; set; }
 
-    /// <summary>
-    /// 
-    /// </summary>
-    [ObservableProperty]
-    public partial DateTime? Date { get; set; }
+    public string GetAddonPath(GameTypeModel gameType)
+    {
+        if (string.IsNullOrWhiteSpace(InstallLocation) || !Directory.Exists(InstallLocation))
+        {
+            return string.Empty;
+        }
 
-    /// <summary>
-    /// 
-    /// </summary>
-    [ObservableProperty]
-    public partial string? Version { get; set; }
+        var gameFolder = gameType.Type switch
+        {
+            EGameType.Retail => "_retail_",
+            EGameType.Classic => "_classic_",
+            EGameType.Forever => "_forever_",
+            _ => throw new ArgumentOutOfRangeException(nameof(gameType.Type), gameType.Type, null)
+        };
+
+        return Path.Combine(InstallLocation, gameFolder, "Interface", "AddOns");
+    }
 }

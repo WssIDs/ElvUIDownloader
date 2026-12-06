@@ -1,5 +1,6 @@
 ﻿using System.Collections.ObjectModel;
 using System.ComponentModel;
+using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Threading;
@@ -46,8 +47,7 @@ public partial class AppSettings(RegistryService registryService) : ObservableOb
     /// </summary>
     [ObservableProperty]
     public partial UpdateInfoModel UpdateAppInfo { get; set; } = new();
-
-
+    
     /// <summary>
     /// 
     /// </summary>
@@ -58,7 +58,7 @@ public partial class AppSettings(RegistryService registryService) : ObservableOb
     /// 
     /// </summary>
     [JsonIgnore]
-    public ObservableCollection<ProfileModel> Profiles { get; set; } = [];
+    public ObservableCollection<GroupModel> Profiles { get; set; } = [];
 
     public async Task LoadProfilesAsync()
     {
@@ -84,36 +84,61 @@ public partial class AppSettings(RegistryService registryService) : ObservableOb
                 Converters = { new JsonStringEnumConverter() }
             };
 
-            var profile = JsonSerializer.Deserialize<ProfileModel>(data, options);
-            if (profile != null)
+            using var document = JsonDocument.Parse(data);
+            if (document.RootElement.TryGetProperty(nameof(GroupModel.SubProfiles), out _))
             {
-                Profiles.Add(profile);
+                var profileGroup = JsonSerializer.Deserialize<GroupModel>(data, options);
+                
+                if (profileGroup == null) continue;
+                
+                Profiles.Add(profileGroup);
             }
-        }
-
-        if (Profiles.Count == 0)
-        {
-            var wows = await registryService.GetWows();
-            
-            // create Default Profile;
-
-            var wow = wows.FirstOrDefault();
-
-            if (wow is { Exists: true })
+            else
             {
-                var newProfile = new ProfileModel
+                // Migrate a legacy single-profile file to a group with one child profile.
+                var legacyProfile = JsonSerializer.Deserialize<ProfileModel>(data, options);
+                
+                if (legacyProfile == null) continue;
+                
+                var groupName = legacyProfile.Name;
+                legacyProfile.Name = "Основной";
+                Profiles.Add(new GroupModel
                 {
-                    Name = CurrentProfile,
-                    Type = EGameType.Retail,
-                    InstallLocation = wow.FullName,
-                    IsForceInstall = true,
-                    IsForceUpdate = true
-                };
-                    
-                Profiles.Add(newProfile);
-                await SaveProfileAsync(newProfile);
+                    Name = groupName,
+                    SubProfiles = [legacyProfile]
+                });
             }
         }
+
+        // if (Profiles.Count == 0)
+        // {
+        //     var wows = await registryService.GetWows();
+        //     
+        //     // create Default Profile;
+        //
+        //     var wow = wows.FirstOrDefault();
+        //
+        //     if (wow is { Exists: true })
+        //     {
+        //         var newProfile = new ProfileModel
+        //         {
+        //             Name = "Основной",
+        //             Types = [],
+        //             InstallLocation = wow.FullName,
+        //             IsForceInstall = true,
+        //             IsForceUpdate = true
+        //         };
+        //
+        //         var newProfileGroup = new GroupModel
+        //         {
+        //             Name = CurrentProfile,
+        //             SubProfiles = [newProfile]
+        //         };
+        //
+        //         Profiles.Add(newProfileGroup);
+        //         await SaveProfileAsync(newProfileGroup);
+        //     }
+        // }
         
         if (string.IsNullOrEmpty(CurrentProfile))
         {
@@ -137,7 +162,7 @@ public partial class AppSettings(RegistryService registryService) : ObservableOb
         }
     }
     
-    public async Task SaveProfileAsync(ProfileModel profile, CancellationToken cancellationToken = default)
+    public async Task SaveProfileAsync(GroupModel profileGroup, CancellationToken cancellationToken = default)
     {
         var name = Assembly.GetExecutingAssembly().GetName().Name;
         var dir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), name!);
@@ -150,11 +175,21 @@ public partial class AppSettings(RegistryService registryService) : ObservableOb
 
         var options = new JsonSerializerOptions
         {
+            WriteIndented = true,
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
             Converters = { new JsonStringEnumConverter() }
         };
 
-        var data = JsonSerializer.Serialize(profile, options);
-        await File.WriteAllTextAsync(Path.Combine(dir, $"{profile.Name}.prof"), data, cancellationToken);
+        var data = JsonSerializer.Serialize(profileGroup, options);
+        await File.WriteAllTextAsync(Path.Combine(dir, $"{profileGroup.Name}.prof"), data, cancellationToken);
+    }
+
+    public Task SaveProfileAsync(ProfileModel profile, CancellationToken cancellationToken = default)
+    {
+        var profileGroup = Profiles.FirstOrDefault(group => group.SubProfiles.Contains(profile));
+        return profileGroup == null
+            ? Task.FromException(new InvalidOperationException("Подпрофиль не принадлежит ни одной группе."))
+            : SaveProfileAsync(profileGroup, cancellationToken);
     }
 }
 

@@ -13,6 +13,7 @@
              d:DataContext="{d:DesignInstance viewModels:AddProfileViewModel}"
              Width="600"
              Height="550"
+             Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
              d:DesignHeight="400" d:DesignWidth="600">
     <base:BaseView.Resources>
         <converters:InverseBooleanConverter x:Key="InverseBooleanConverter"/>
@@ -24,8 +25,9 @@
         </Grid.RowDefinitions>
         <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0 0 20 0">
             <StackPanel Orientation="Vertical" CanVerticallyScroll="True">
-                <TextBlock Margin="10 20 0 5" Text="Наименование профиля"/>
+                <TextBlock Margin="10 20 0 5" Text="Наименование подпрофиля"/>
                 <TextBox Margin="10 0 0 0" Text="{Binding Profile.Name, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                <TextBlock Margin="10 3 0 0" Text="{Binding ValidationMessage}" Foreground="Red"/>
                 <TextBlock Margin="10 20 0 5" Text="Путь к игре Word of Warcraft"/>
                 <CheckBox Margin="10 0 0 5" IsChecked="{Binding Path=IsManualSelectDirectory, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" >Указать директорию вручную</CheckBox>
                 <ComboBox Margin="10 0 0 5" HorizontalAlignment="Stretch" IsEnabled="{Binding Path=IsManualSelectDirectory, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay, Converter={StaticResource InverseBooleanConverter}}" ItemsSource="{Binding Path=InstalledWows, UpdateSourceTrigger=PropertyChanged}" SelectedItem="{Binding Path=SelectedInstalledWow, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
@@ -37,8 +39,18 @@
                     <TextBox IsEnabled="{Binding Path=IsManualSelectDirectory, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" VerticalAlignment="Center" Text="{Binding Profile.InstallLocation, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" />
                     <Button IsEnabled="{Binding Path=IsManualSelectDirectory, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" Margin="3 0 0 0" Grid.Column="1" ToolTip="Выбрать директорию" Command="{Binding Path=SelectFolderCommand}" Padding="12 7.2">...</Button>
                 </Grid>
-                <TextBlock Margin="10 0 0 5" Text="Тип игры"/>
-                <ComboBox Margin="10 0 0 0" HorizontalAlignment="Stretch" SelectedItem="{Binding Profile.Type, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" ItemsSource="{Binding Path=Types, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/>
+                <TextBlock Margin="10 0 0 5" Text="Тип игры (Можно выбрать несколько)"/>
+                <ListView SelectionChanged="Selector_OnSelectionChanged" SelectionMode="Single" ItemsSource="{Binding Path=Types, UpdateSourceTrigger=PropertyChanged}">
+                    <ListView.ItemTemplate>
+                        <DataTemplate>
+                            <Border Margin="0 0">
+                                <CheckBox IsChecked="{Binding IsChecked, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" HorizontalContentAlignment="Stretch" HorizontalAlignment="Stretch" Content="{Binding Path=Type, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}" FontWeight="SemiBold"/>
+                            </Border>
+                        </DataTemplate>
+                    </ListView.ItemTemplate>
+                </ListView>
+                <!-- <ComboBox Margin="10 0 0 0" HorizontalAlignment="Stretch" SelectedItem="{Binding Profile.Types, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}" ItemsSource="{Binding Path=Types, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}"/> -->
+                <CheckBox Margin="10 20 0 0" IsChecked="{Binding Profile.IsActive, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">Активен: автоматически устанавливать и обновлять аддон</CheckBox>
                 <CheckBox Margin="10 20 0 0" IsChecked="{Binding Path=Profile.IsForceUpdate, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">Разрешить принудительное обновление</CheckBox>
                 <CheckBox Margin="10 0 0 5" IsChecked="{Binding Path=Profile.IsForceInstall, UpdateSourceTrigger=PropertyChanged, Mode=TwoWay}">Разрешить переустановку</CheckBox>
             </StackPanel>

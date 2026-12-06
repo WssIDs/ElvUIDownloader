@@ -41,7 +41,7 @@ public class UpdateApplicationBackgroundService : BaseBackgroundService
         //}
     }
 
-    public override async Task RunAsync(CancellationToken cancellationToken = default)
+    protected override async Task RunAsync(CancellationToken cancellationToken = default)
     {
         if (_applicationStore.ElapsedTime.Time.TotalSeconds > 0)
         {

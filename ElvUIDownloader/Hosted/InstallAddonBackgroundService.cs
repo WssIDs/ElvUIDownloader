@@ -1,5 +1,4 @@
 ﻿using ElvUIDownloader.Hosted.Base;
-using ElvUIDownloader.Models;
 using ElvUIDownloader.Services;
 using ElvUIDownloader.Stores;
 using Microsoft.Extensions.Logging;
@@ -12,36 +11,32 @@ namespace ElvUIDownloader.Hosted;
 /// </summary>
 public class InstallAddonBackgroundService : BaseBackgroundService
 {
-    private readonly AddonStore _addonStore;
+    private readonly ProfileStore _profileStore;
     private readonly UpdateAddonService _updateAddonService;
 
     public InstallAddonBackgroundService(
         ILogger<InstallAddonBackgroundService> logger,
-        AddonStore addonStore,
+        ProfileStore profileStore,
         UpdateAddonService updateAddonService) : base(logger)
     {
-        //WaitingTimeAfterCompleted = TimeSpan.FromSeconds(1);
-        _addonStore = addonStore;
+        _profileStore = profileStore;
         _updateAddonService = updateAddonService;
 
         UseLogging = true;
         WaitingTimeAfterCompleted = TimeSpan.FromMinutes(5);
     }
 
-    public override async Task RunAsync(CancellationToken cancellationToken = default)
+    protected override async Task RunAsync(CancellationToken cancellationToken = default)
     {
-        if (_addonStore.Mode == EAddonMode.NeedInstall || _addonStore.Mode == EAddonMode.NeedUpdate)
-        {
-            Logger.LogInformation("Выполнение запуска установки аддона");
+        Logger.LogInformation("Выполнение запуска установки аддона");
 
-            await _updateAddonService.InstallAsync(cancellationToken);
-            await _updateAddonService.CheckAsync(cancellationToken);
-
-            Logger.LogInformation("Установка аддона завершена");
-        }
-        else
+        if (_profileStore.CurrentGroup != null)
         {
-            Logger.LogInformation("Обновление аддона не нужно. Актуальная версия");
+            await _updateAddonService.InstallAsync(_profileStore.CurrentGroup, cancellationToken);
         }
+
+        await _updateAddonService.CheckAsync(cancellationToken);
+
+        Logger.LogInformation("Установка аддона завершена");
     }
 }

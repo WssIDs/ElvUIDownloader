@@ -26,9 +26,9 @@ public partial class SettingsViewModel : ViewModelBase
     
     [ObservableProperty]
     public partial bool StartMinimized { get; set; }
-    
+
     [ObservableProperty]
-    public partial string CurrentProfile { get; set; }
+    public partial string CurrentProfile { get; set; } = string.Empty;
     
     [ObservableProperty]
     public partial UpdateInfoModel UpdateAddonSettings { get; set; } = new();

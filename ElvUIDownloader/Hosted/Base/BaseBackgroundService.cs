@@ -10,9 +10,9 @@ public abstract class BaseBackgroundService : BackgroundService
 
     private bool _isFirstRun = true;
 
-    public string TaskName { get; set; } = string.Empty;
+    public string TaskName { get; set; }
 
-    public bool UseLogging { get; set; } = false;
+    public bool UseLogging { get; set; }
 
     protected ILogger<BaseBackgroundService> Logger { get; }
 
@@ -22,10 +22,10 @@ public abstract class BaseBackgroundService : BackgroundService
     {
         Logger = logger;
 
-        TaskName = $"{GetType().Name}_{Guid.NewGuid()}";
+        TaskName = $"{GetType().Name}";
     }
 
-    protected override async Task ExecuteAsync(CancellationToken cancellationToken = default)
+    protected override async Task ExecuteAsync(CancellationToken cancellationToken)
     {
         while (!cancellationToken.IsCancellationRequested)
         {
@@ -75,7 +75,7 @@ public abstract class BaseBackgroundService : BackgroundService
             }
             catch (Exception ex)
             {
-                Logger.LogError(ex, "Фоновая задача завершилась с ошибкой");
+                Logger.LogError(ex, "[{TaskName}] Фоновая задача завершилась с ошибкой", TaskName);
                 Logger.LogInformation("[{TaskName}] Задача завершилась с ошибкой: [{Time}]", TaskName, DateTimeOffset.Now);
 
                 try
@@ -90,5 +90,5 @@ public abstract class BaseBackgroundService : BackgroundService
         }
     }
 
-    public abstract Task RunAsync(CancellationToken cancellationToken = default);
+    protected abstract Task RunAsync(CancellationToken cancellationToken = default);
 }

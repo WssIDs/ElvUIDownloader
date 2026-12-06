@@ -1,5 +1,4 @@
 ﻿using ElvUIDownloader.Hosted.Base;
-using ElvUIDownloader.Models;
 using ElvUIDownloader.Services;
 using ElvUIDownloader.Stores;
 using Microsoft.Extensions.Logging;
@@ -28,13 +27,13 @@ public class InstallApplicationBackgroundService : BaseBackgroundService
         WaitingTimeAfterCompleted = TimeSpan.FromMinutes(5);
     }
 
-    public override async Task RunAsync(CancellationToken cancellationToken = default)
+    protected override async Task RunAsync(CancellationToken cancellationToken = default)
     {
         if (_applicationStore.IsNeedUpdate)
         {
             Logger.LogInformation("Выполнение запуска установки приложения");
 
-            //await _updateApplicationService.InstallAsync(true, cancellationToken);
+            await _updateApplicationService.InstallAsync(true, cancellationToken);
 
             Logger.LogInformation("Установка приложения завершена");
         }

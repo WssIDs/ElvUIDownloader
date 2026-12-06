@@ -13,6 +13,7 @@
                 Width="500"
                 Height="722"
                 MinWidth="500"
+             Background="{DynamicResource SolidBackgroundFillColorBaseBrush}"
              d:DataContext="{d:DesignInstance viewModels:SettingsViewModel, IsDesignTimeCreatable=False}"
              d:DesignHeight="700" d:DesignWidth="500">
     <base:BaseView.Resources>

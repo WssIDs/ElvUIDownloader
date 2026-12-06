@@ -55,6 +55,14 @@ public class ApplicationStore : ObservableObject
         var localSetupFilename = Path.Combine(setupDirectory.FullName, setupFilename);
 
         LocalSetupFilename = new FileInfo(localSetupFilename);
+        
+        const string addonDirectoryName = "Addons";
+        LocalAddonDirectory = Path.Combine(directory, addonDirectoryName);
+
+        if (!Directory.Exists(LocalAddonDirectory))
+        {
+            Directory.CreateDirectory(LocalAddonDirectory);
+        }
     }
 
     /// <summary>
@@ -98,4 +106,9 @@ public class ApplicationStore : ObservableObject
     /// 
     /// </summary>
     public FileInfo LocalSetupFilename { get; set; }
+    
+    /// <summary>
+    /// 
+    /// </summary>
+    public string LocalAddonDirectory { get; set; }
 }

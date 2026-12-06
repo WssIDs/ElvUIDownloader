@@ -2,7 +2,7 @@
 
     <PropertyGroup>
         <OutputType>WinExe</OutputType>
-        <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
+        <TargetFramework>net11.0-windows10.0.26100.0</TargetFramework>
         <Nullable>enable</Nullable>
         <UseWPF>true</UseWPF>
         <Company>WssIDs</Company>
@@ -17,10 +17,11 @@
         <WindowsPackageType>None</WindowsPackageType>
     </PropertyGroup>
 	<PropertyGroup>
-		<FileVersion>1.4.4</FileVersion>
-		<AssemblyVersion>1.4.4</AssemblyVersion>
-		<ProductVersion>1.4.4</ProductVersion>
-		<Version>1.4.4</Version>
+		<FileVersion>2.0.1</FileVersion>
+		<AssemblyVersion>2.0.1</AssemblyVersion>
+		<ProductVersion>2.0.1</ProductVersion>
+		<Version>2.0.1</Version>
+		<AllowUnsafeBlocks>true</AllowUnsafeBlocks>
 	</PropertyGroup>
 
 	<PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Debug|AnyCPU'">
@@ -33,17 +34,17 @@
 
 	<ItemGroup>
       <PackageReference Include="CommunityToolkit.Mvvm" Version="8.4.2" />
-      <PackageReference Include="Microsoft.Extensions.Hosting" Version="10.0.14" />
-      <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.6.5" />
+      <PackageReference Include="JetBrains.Annotations" Version="2026.2.0" />
+      <PackageReference Include="Microsoft.Extensions.Hosting" Version="11.0.0" />
+      <PackageReference Include="Microsoft.WindowsAppSDK" Version="2.7.0" />
       <PackageReference Include="Microsoft.Xaml.Behaviors.Wpf" Version="1.1.161" />
-		<PackageReference Include="Serilog.Extensions.Hosting" Version="10.0.0" />
-		<PackageReference Include="Serilog.Sinks.Debug" Version="3.0.0" />
-		<PackageReference Include="Serilog.Sinks.File" Version="7.0.0" />
+		<PackageReference Include="Serilog.Extensions.Hosting" Version="11.0.1" />
+		<PackageReference Include="Serilog.Sinks.Debug" Version="3.0.1" />
+		<PackageReference Include="Serilog.Sinks.File" Version="8.0.0" />
 		<!-- Для записи в файл, если необходимо -->
-		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.1" />
+		<PackageReference Include="Serilog.Sinks.Console" Version="6.1.2" />
 		<PackageReference Include="W.TrayIcon.WPF" Version="1.0.18" />
 		<!-- Для консоли/отладки, если необходимо -->
-      <Resource Include="Images\logo.png" />
     </ItemGroup>
 
     <ItemGroup>
@@ -90,6 +91,12 @@
       <Reference Include="W.TrayIcon.WPF">
         <HintPath>..\..\W.TrayIcon.WPF\W.TrayIcon.WPF\bin\Debug\net10.0-windows\W.TrayIcon.WPF.dll</HintPath>
       </Reference>
+    </ItemGroup>
+
+    <ItemGroup>
+      <Content Update="Images\logo.png">
+        <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+      </Content>
     </ItemGroup>
 
 </Project>

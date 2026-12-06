@@ -1,4 +1,5 @@
-﻿using CommunityToolkit.Mvvm.ComponentModel;
+﻿using System.ComponentModel;
+using CommunityToolkit.Mvvm.ComponentModel;
 using ElvUIDownloader.Models;
 using ElvUIDownloader.Models.Web;
 
@@ -6,10 +7,16 @@ namespace ElvUIDownloader.Stores;
 
 public enum EAddonMode
 {
+    [Description("Нет данных")]
     None,
+    [Description("Требуется установка")]
     NeedInstall,
+    [Description("Требуется обновление")]
     NeedUpdate,
-    Installed
+    [Description("Установлено")]
+    Installed,
+    [Description("Ошибка")]
+    Error
 }
 
 /// <summary>
@@ -18,33 +25,22 @@ public enum EAddonMode
 public partial class AddonStore : ObservableObject
 {
     /// <summary>
+    /// Дата проверки аддона, если проверка проводилась больше 2 часов назад
+    /// </summary>
+    [ObservableProperty]
+    public partial DateTime CheckDate { get; set; } = default;
+        
+    /// <summary>
     /// 
     /// </summary>
     [ObservableProperty]
     public partial TimerModel ElapsedTime { get; set; } = new(TimeSpan.FromSeconds(30));
-
-    [ObservableProperty]
-    public partial EAddonMode Mode { get; set; } = EAddonMode.None;
-
-    [ObservableProperty]
-    public partial DateTime InstallTime { get; set; }
 
     /// <summary>
     /// 
     /// </summary>
     [ObservableProperty]
     public partial ElvUiJsonModel? ElvUi { get; set; }
-
-    /// <summary>
-    /// 
-    /// </summary>
-    [ObservableProperty]
-    public partial string TextVersionInfo { get; set; } = string.Empty;
-
-    /// <summary>
-    /// 
-    /// </summary>
-    public string PathToAddons { get; set; } = string.Empty;
 
     [ObservableProperty]
     public partial float Progress { get; set; }
@@ -57,10 +53,4 @@ public partial class AddonStore : ObservableObject
 
     [ObservableProperty]
     public partial bool IsUpdateAddonTaskRunning { get; set; }
-
-    [ObservableProperty]
-    public partial string UpdateText { get; set; }
-
-    [ObservableProperty]
-    public partial string UpdateToolTipText { get; set; }
 }

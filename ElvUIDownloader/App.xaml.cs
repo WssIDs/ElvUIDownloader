@@ -133,11 +133,16 @@ namespace ElvUIDownloader
                         services.AddKeyedTransient(view, view.Name);
                     }
 
+
+                    //services.AddHostedService<CheckInfoAddonBackgroundService>();
                     // Background
+                    
                     services.AddBackgroundService<UpdateAddonBackgroundService>();
                     services.AddBackgroundService<UpdateApplicationBackgroundService>();
-                    services.AddBackgroundService<InstallApplicationBackgroundService>();
+                    
+                    // Установка
                     services.AddBackgroundService<InstallAddonBackgroundService>();
+                    services.AddBackgroundService<InstallApplicationBackgroundService>();
                 });
 
             _host = builder.Build();
@@ -165,7 +170,27 @@ namespace ElvUIDownloader
                 var appSettings = _host.Services.GetRequiredService<AppSettings>();
                 configuration.Bind(appSettings);
 
+                var profileStore = _host.Services.GetRequiredService<ProfileStore>();
+
+                // Older builds changed this flag whenever the window was hidden, which
+                // caused every later launch to start in the tray. Start visibly instead.
+                // if (appSettings.StartMinimize)
+                // {
+                //     //appSettings.StartMinimize = false;
+                //     await SaveApplicationSettingsAsync(appSettings);
+                // }
+
                 await appSettings.LoadProfilesAsync();
+
+                if (!string.IsNullOrEmpty(appSettings.CurrentProfile))
+                {
+                    profileStore.CurrentGroup = appSettings.Profiles.FirstOrDefault(x => x.Name == appSettings.CurrentProfile);
+
+                    //if(profileStore.CurrentGroup != null)
+                    //{
+                    //    profileStore.CurrentProfile = profileStore.CurrentGroup.SubProfiles.FirstOrDefault();
+                    //}
+                }
 
                 // Применение темы и цветов
 
@@ -180,49 +205,32 @@ namespace ElvUIDownloader
 
                 if (appSettings.StartMinimize)
                 {
-                    dialogService.ShowHidden<MainViewModel>(postLoadingAction: async vm =>
+                    await dialogService.ShowHidden<MainViewModel>(postLoadingAction: async vm =>
                     {
-                        Debug.WriteLine("Show Hidden WND");
+                        var applicationTask = vm.UpdateApplicationService.CheckAsync(tokenSource.Token);
+                        var addonTask = vm.UpdateAddonService.CheckInfoAsync(tokenSource.Token);
 
-                        if (vm.AppSettings.StartMinimize)
+                        await Task.WhenAll(applicationTask, addonTask);
+                    
+                        await vm.UpdateAddonService.CheckAsync(tokenSource.Token);
+
+                        if (vm.ApplicationStore.IsNeedUpdate)
                         {
-                            dialogService.Hide<MainViewModel>();
-                            vm.IsVisible = false;
-                            try
-                            {
-                                vm.AddonStore.ElapsedTime.Start();
-                                vm.ApplicationStore.ElapsedTime.Start();
+                            var notification = new AppNotificationBuilder()
+                                .AddText("Обновление приложения")
+                                .AddArgument("update_action", "check_update")
+                                .AddText($"Обновление загружено. Новая версия - {vm.ApplicationStore.UpdateVersion}{Environment.NewLine}Обновить?")
 
-                                var applicationTask = vm.UpdateApplicationService.CheckAsync(tokenSource.Token);
-                                var addonTask = vm.UpdateAddonService.CheckAsync(tokenSource.Token);
+                                .AddButton(new AppNotificationButton("Да")
+                                    .AddArgument("update_action", "confirm_update"))
+                                .AddButton(new AppNotificationButton("Отмена")
+                                    .AddArgument("action", "dismiss"))
+                                .BuildNotification();
 
-                                await Task.WhenAll(applicationTask, addonTask);
-
-                                if (vm.ApplicationStore.IsNeedUpdate)
-                                {
-                                    var notification = new AppNotificationBuilder()
-                                    .AddText("Обновление приложения")
-                                    .AddArgument("update_action", "check_update")
-                                        .AddText($"Обновление загружено. Новая версия - {vm.ApplicationStore.UpdateVersion}\nОбновить?")
-
-                                        .AddButton(new AppNotificationButton("Да")
-                                        .AddArgument("update_action", "confirm_update"))
-                                        .AddButton(new AppNotificationButton("Отмена")
-                                            .AddArgument("action", "dismiss"))
-                                        .BuildNotification();
-
-                                    TryShowNotification(notification);
-                                }
-                            }
-                            catch (Exception ex)
-                            {
-                                Debug.WriteLine($"Задача отменена - {ex}");
-                            }
-                            finally
-                            {
-                                tokenSource.Dispose();
-                            }
+                            TryShowNotification(notification);
                         }
+
+                        Debug.WriteLine("Show WND Hidden");
                     });
                 }
                 else
@@ -230,16 +238,19 @@ namespace ElvUIDownloader
                     dialogService.Show<MainViewModel>(postLoadingAction: async vm =>
                     {
                         var applicationTask = vm.UpdateApplicationService.CheckAsync(tokenSource.Token);
-                        var addonTask = vm.UpdateAddonService.CheckAsync(tokenSource.Token);
-                        
+                        var addonTask = vm.UpdateAddonService.CheckInfoAsync(tokenSource.Token);
+
                         await Task.WhenAll(applicationTask, addonTask);
+
+                        await vm.UpdateAddonService.CheckAsync(tokenSource.Token);
 
                         if (vm.ApplicationStore.IsNeedUpdate)
                         {
                             var notification = new AppNotificationBuilder()
-                            .AddText("Обновление приложения")
-                            .AddArgument("update_action", "check_update")
-                                .AddText($"Обновление загружено. Новая версия - {vm.ApplicationStore.UpdateVersion}\nОбновить?")
+                                .AddText("Обновление приложения")
+                                .AddArgument("update_action", "check_update")
+                                .AddText(
+                                    $"Обновление загружено. Новая версия - {vm.ApplicationStore.UpdateVersion}{Environment.NewLine}Обновить?")
 
                                 .AddButton(new AppNotificationButton("Да")
                                     .AddArgument("update_action", "confirm_update"))
@@ -259,7 +270,23 @@ namespace ElvUIDownloader
             catch (Exception ex)
             {
                 Debug.WriteLine(ex.ToString());
+                MessageBox.Show(ex.ToString(), "Не удалось запустить ElvUI Downloader", MessageBoxButton.OK, MessageBoxImage.Error);
             }
+        }
+
+        private static async Task SaveApplicationSettingsAsync(AppSettings appSettings)
+        {
+            var name = Assembly.GetExecutingAssembly().GetName().Name;
+            var directory = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), name!);
+            Directory.CreateDirectory(directory);
+
+            var options = new System.Text.Json.JsonSerializerOptions
+            {
+                Converters = { new System.Text.Json.Serialization.JsonStringEnumConverter() }
+            };
+
+            var data = System.Text.Json.JsonSerializer.Serialize(appSettings, options);
+            await File.WriteAllTextAsync(Path.Combine(directory, "appsettings.json"), data);
         }
 
         private async void OnNotificationInvoked(AppNotificationManager sender, AppNotificationActivatedEventArgs args)
@@ -279,7 +306,7 @@ namespace ElvUIDownloader
                 {
                     case "confirm_update":
                     {
-                        await updateApplicationService.InstallAsync(true);
+                        await updateApplicationService.InstallAsync();
                         break;
                     }
                     case "cancel_update":
