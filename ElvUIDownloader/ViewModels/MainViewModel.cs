@@ -732,7 +732,12 @@ public partial class MainViewModel : ViewModelBase, IRecipient<ProfileChangedMes
                         Version = string.Empty,
                         Type = x.Type
                     }).ToList();
-                    
+
+                    selectedTypes.ForEach(x =>
+                    {
+                        x.PathToAddon = vm.Profile.GetAddonPath(x);
+                    });
+
                     profile.Types = [.. selectedTypes];
                     
                     await AppSettings.SaveProfileAsync(group, cancellationToken);
